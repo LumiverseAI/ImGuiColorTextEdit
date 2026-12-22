@@ -8576,6 +8576,12 @@ static bool renderSuggestion(const std::string_view& suggestion, const std::stri
 //
 
 bool TextEditor::AutoComplete::render(Document& document, Cursors& cursors, TypeSetter& typesetter, const Language* language, float textOffset, ImVec2 glyphSize) {
+	// a request belongs to the typing that made it: drop it once the focus leaves the editor, because opening the
+	// popup would close the one the user has opened since
+	if (requestActivation && !ImGui::IsWindowFocused()) {
+		requestActivation = false;
+	}
+
 	// see if we need to activate autocomplete mode
 	if (requestActivation) {
 		// apply popup delay
